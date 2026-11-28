@@ -44,6 +44,8 @@ class AdminPanelProvider extends PanelProvider
             ->defaultAvatarProvider(AvatarVivi::class)
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => Blade::render("@vite('resources/css/admin.css')"))
             // Les clients et propriétaires se connectent par code sur le site, pas ici
+            // Paramètres : présentation propre à la page (styles en ligne, sans recompiler)
+            ->renderHook(PanelsRenderHook::CONTENT_START, fn (): string => view('filament.pages.parametres-styles')->render(), scopes: \App\Filament\Pages\Parametres::class)
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn (): string => '<p class="vivi-login-renvoi">Client ou propriétaire ? <a href="'.e(route('connexion')).'">Connexion par code</a></p>')
             ->colors([
                 // Gamme turquoise de la charte (maquette, vivi.css) : le #136f6e du logo

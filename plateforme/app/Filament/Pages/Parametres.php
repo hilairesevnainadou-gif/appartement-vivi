@@ -85,6 +85,7 @@ class Parametres extends Page
             ->components([
                 Tabs::make('Paramètres')
                     ->persistTabInQueryString('onglet')
+                    ->extraAttributes(['class' => 'vivi-parametres'])
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make('Commissions')->icon(Heroicon::OutlinedBanknotes)
@@ -106,7 +107,7 @@ class Parametres extends Page
 
     private function sectionCommission(): Section
     {
-        return Section::make('Commission client')
+        return Section::make('Commission client')->icon(Heroicon::OutlinedReceiptPercent)
             ->description('Ajoutée au prix payé par le client.')
             ->columns(2)
             ->schema([
@@ -135,7 +136,7 @@ class Parametres extends Page
     {
         $limite = 'Publiables en ligne. 999 = illimité.';
 
-        return Section::make('Propriétaires')
+        return Section::make('Propriétaires')->icon(Heroicon::OutlinedHomeModern)
             ->description('Comment VIVI est rémunéré par les propriétaires.')
             ->columns(['default' => 1, 'md' => 2])
             ->schema([
@@ -163,7 +164,7 @@ class Parametres extends Page
         $essai = fn ($get) => (bool) $get('essai_actif');
         $promo = fn ($get) => (bool) $get('promo_actif');
 
-        return Section::make('Essai gratuit et promotion')
+        return Section::make('Essai gratuit et promotion')->icon(Heroicon::OutlinedGift)
             ->description('Visibles sur la page Propriétaires et dans l’espace abonnement.')
             ->columns(2)
             ->schema([
@@ -193,7 +194,7 @@ class Parametres extends Page
 
     private function sectionReservations(): Section
     {
-        return Section::make('Report et paiement')
+        return Section::make('Report et paiement')->icon(Heroicon::OutlinedClock)
             ->columns(2)
             ->schema([
                 self::aide(TextInput::make('report_delai_minimum_heures')->label('Report bloqué à moins de')
@@ -212,7 +213,7 @@ class Parametres extends Page
     {
         $actif = fn ($get) => (bool) $get('parrainage_actif');
 
-        return Section::make('Parrainage et bonus')
+        return Section::make('Parrainage et bonus')->icon(Heroicon::OutlinedUserPlus)
             ->description('Bonus financé par VIVI, à déduire d’une prochaine réservation.')
             ->columns(2)
             ->schema([
@@ -232,7 +233,7 @@ class Parametres extends Page
 
     private function sectionNotifications(): Section
     {
-        return Section::make('Notifications')
+        return Section::make('Notifications')->icon(Heroicon::OutlinedBell)
             ->description('Confirmations, rappels et codes envoyés aux clients et propriétaires.')
             ->columns(2)
             ->schema([
@@ -245,7 +246,7 @@ class Parametres extends Page
 
     private function sectionContact(): Section
     {
-        return Section::make('Contact')
+        return Section::make('Contact')->icon(Heroicon::OutlinedPhone)
             ->description('Pied de page, billets et pages d’aide. Champ vide : masqué.')
             ->columns(2)
             ->schema([
@@ -266,7 +267,7 @@ class Parametres extends Page
 
     private function sectionReseaux(): Section
     {
-        return Section::make('Réseaux sociaux')
+        return Section::make('Réseaux sociaux')->icon(Heroicon::OutlinedShare)
             ->description('Lien vide : l’icône n’apparaît pas.')
             ->schema(collect(ParametresVivi::RESEAUX)->map(fn ($r, $cle) => TextInput::make('reseau_'.$cle)
                 ->label($r[0])->prefixIcon(Heroicon::OutlinedLink)->maxLength(300)->placeholder('https://…')
@@ -276,7 +277,7 @@ class Parametres extends Page
 
     private function sectionListes(): Section
     {
-        return Section::make('Listes')
+        return Section::make('Listes')->icon(Heroicon::OutlinedListBullet)
             ->columnSpanFull()
             ->columns(['default' => 1, 'md' => 2])
             ->schema([
@@ -297,7 +298,7 @@ class Parametres extends Page
         $affiche = fn ($get) => (bool) $get('app_afficher');
         $apk = 'public/'.ApplicationMobile::FICHIER_APK;
 
-        return Section::make('Téléchargement de l’application')
+        return Section::make('Téléchargement de l’application')->icon(Heroicon::OutlinedArrowDownTray)
             ->description('Lien vide : le bouton affiche « Bientôt disponible ».')
             ->columns(['default' => 1, 'md' => 2, 'xl' => 4])
             ->schema([
@@ -317,7 +318,7 @@ class Parametres extends Page
         $active = fn ($get) => (bool) $get('pub_active');
         $admob = fn ($get) => (bool) $get('pub_active') && (bool) $get('admob_actif');
 
-        return Section::make('Publicité dans l’application')
+        return Section::make('Publicité dans l’application')->icon(Heroicon::OutlinedMegaphone)
             ->description('Jamais sur le paiement, le billet, le scanner ni les espaces pros. Les annonces se créent dans « Publicités ».')
             ->columns(['default' => 1, 'md' => 2, 'xl' => 4])
             ->schema([
