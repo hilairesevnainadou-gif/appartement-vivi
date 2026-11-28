@@ -133,6 +133,22 @@ interface ViviApi {
     @POST("notifications/tout-lu")
     suspend fun toutLire(): Message
 
+    /** Assistance VIVI : conversation en cours (messages après « apres »), envoi, passage à un conseiller. */
+    @GET("assistance")
+    suspend fun assistance(@Query("apres") apres: Long? = null): Enveloppe<ConversationAssistance>
+
+    /** { texte } */
+    @POST("assistance/messages")
+    suspend fun envoyerAssistance(@Body corps: JsonObject): Enveloppe<ConversationAssistance>
+
+    /** Message avec un fichier joint (photo, PDF, Word, Excel, texte ; 10 Mo au plus). */
+    @Multipart
+    @POST("assistance/messages")
+    suspend fun envoyerAssistanceFichier(@Part texte: MultipartBody.Part, @Part fichier: MultipartBody.Part): Enveloppe<ConversationAssistance>
+
+    @POST("assistance/conseiller")
+    suspend fun conseillerAssistance(): Enveloppe<ConversationAssistance>
+
     @GET("parrainage")
     suspend fun parrainage(): Enveloppe<Parrainage>
 

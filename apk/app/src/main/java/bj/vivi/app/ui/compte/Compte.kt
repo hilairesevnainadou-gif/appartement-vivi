@@ -4,6 +4,7 @@ package bj.vivi.app.ui.compte
 
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.SupportAgent
 import androidx.compose.material.icons.outlined.Fingerprint
 import bj.vivi.app.ui.donnees
 import androidx.compose.foundation.background
@@ -182,6 +183,7 @@ fun EcranCompte(
     onCompteRetrait: () -> Unit = {},
     onReservations: () -> Unit = {},
     onSuppression: () -> Unit = {},
+    onAssistance: () -> Unit = {},
     vm: ProfilViewModel = viewModel(),
 ) {
     val utilisateur by Reseau.session.utilisateur.collectAsState()
@@ -259,6 +261,8 @@ fun EcranCompte(
                             Separateur(Modifier.padding(start = 56.dp))
                             LigneCompte(Icons.Outlined.AccountBalance, "Compte de retrait", "Où recevoir vos retraits", null, onCompteRetrait)
                         }
+                        Separateur(Modifier.padding(start = 56.dp))
+                        LigneCompte(Icons.Outlined.SupportAgent, "Assistance", "Une question ? Écrivez-nous ici", null, onAssistance)
                         Separateur(Modifier.padding(start = 56.dp))
                         LigneCompte(Icons.AutoMirrored.Outlined.HelpOutline, "Annulation et report", null, null) { onAide(OngletAide.ANNULATION) }
                     }

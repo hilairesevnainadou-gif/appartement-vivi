@@ -16,7 +16,7 @@
             @if ($nonLues)
                 <form method="POST" action="{{ route('notifications.tout-lu') }}" data-sans-chargement>
                     @csrf
-                    <button class="btn btn-link btn-sm p-0" type="submit">Tout marquer comme lu</button>
+                    <button class="btn btn-ghost btn-sm cloche__tout-lu" type="submit"><i class="bi bi-check2-all" aria-hidden="true"></i>Tout marquer comme lu</button>
                 </form>
             @endif
         </div>

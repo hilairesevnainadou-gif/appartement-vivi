@@ -230,18 +230,17 @@
                         <p class="lead-faq">Commission, retraits, formules et gestion : l’essentiel avant de publier votre bien.</p>
                     </div>
                     <div class="faq-cote">
-                        @if ($whatsapp || $emailContact)
-                            <div class="faq-aide">
-                                <h3>Une autre question ?</h3>
-                                <p>Le service client VIVI vous répond{{ $whatsapp ? ' sur WhatsApp' : '' }}{{ $whatsapp && $emailContact ? ' ou' : '' }}{{ $emailContact ? ' par email' : '' }}.</p>
-                                @if ($whatsapp)
-                                    <a class="btn btn-whatsapp" href="{{ $whatsapp }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i>Nous écrire sur WhatsApp</a>
-                                @endif
-                                @if ($emailContact)
-                                    <a class="btn btn-ghost" href="mailto:{{ $emailContact }}" title="{{ $emailContact }}"><i class="bi bi-envelope" aria-hidden="true"></i>Nous écrire par email</a>
-                                @endif
-                            </div>
-                        @endif
+                        <div class="faq-aide">
+                            <h3>Une autre question ?</h3>
+                            <p>L’assistance VIVI vous répond directement sur le site et dans l’application.</p>
+                            <a class="btn btn-primary" href="{{ route('assistance') }}"><i class="bi bi-headset" aria-hidden="true"></i>Écrire à l’assistance</a>
+                            @if ($whatsapp)
+                                <a class="btn btn-ghost" href="{{ $whatsapp }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+                            @endif
+                            @if ($emailContact)
+                                <a class="btn btn-ghost" href="mailto:{{ $emailContact }}" title="{{ $emailContact }}"><i class="bi bi-envelope" aria-hidden="true"></i>Nous écrire par email</a>
+                            @endif
+                        </div>
 
                         @guest
                             <div class="faq-cta">

@@ -87,6 +87,7 @@ trait CanauxSelonParametres
             'GestionConfiee' => 'bi-person-badge',
             'AgentDesigne' => 'bi-megaphone',
             'Bienvenue' => 'bi-emoji-smile',
+            'ReponseAssistance' => 'bi-chat-dots',
             default => 'bi-bell',
         };
     }

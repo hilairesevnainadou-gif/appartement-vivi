@@ -27,7 +27,7 @@ class User extends Authenticatable implements FilamentUser
     use Journalise;
 
     /** Champs techniques non suivis par le journal d'activité. */
-    protected array $journalExclus = ['code_parrainage', 'code_agent', 'telephone_verified_at', 'email_verified_at'];
+    protected array $journalExclus = ['code_parrainage', 'code_agent', 'telephone_verified_at', 'email_verified_at', 'vu_admin_le'];
 
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
@@ -70,7 +70,16 @@ class User extends Authenticatable implements FilamentUser
             'retrait_modifie_le' => 'datetime',
             'commission_retrait_taux' => 'float',   // taux personnalisé (App\Services\ModeleEconomique)
             'supprime_le' => 'datetime',   // compte supprimé par son titulaire (App\Services\SuppressionCompte)
+            'agent_assistance' => 'boolean',        // désigné par l'administrateur pour répondre à l'assistance
+            'assistance_disponible' => 'boolean',   // l'agent peut se mettre en pause
+            'vu_admin_le' => 'datetime',            // dernière activité dans l'administration (agent « en ligne »)
         ];
+    }
+
+    /** Conversations d'assistance attribuées à cet agent et pas encore résolues (sa charge). */
+    public function conversationsAssistanceEnCours(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ConversationAssistance::class, 'agent_id')->where('statut', ConversationAssistance::EQUIPE);
     }
 
     /** Notifications de l'espace « Notifications » du site (celles de l'administration ont le format « filament »). */

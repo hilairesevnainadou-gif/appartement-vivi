@@ -117,8 +117,10 @@
                         <i class="bi bi-ticket-perforated" aria-hidden="true"></i>
                         <h2 class="h4 mt-2">{{ $o[1] }}</h2>
                         <p class="text-soft">{{ $o[2] }}</p>
-                        <a class="btn btn-primary" href="{{ route('recherche', ['categorie' => 'logement']) }}">Chercher un logement</a>
-                        <a class="btn btn-ghost" href="{{ route('recherche', ['categorie' => 'salle']) }}">Chercher une salle</a>
+                        <div class="btn-duo justify-content-center mx-auto" style="max-width:440px">
+                            <a class="btn btn-primary" href="{{ route('recherche', ['categorie' => 'logement']) }}"><span class="d-none d-sm-inline">Chercher un logement</span><span class="d-sm-none">Un logement</span></a>
+                            <a class="btn btn-ghost" href="{{ route('recherche', ['categorie' => 'salle']) }}"><span class="d-none d-sm-inline">Chercher une salle</span><span class="d-sm-none">Une salle</span></a>
+                        </div>
                     </div>
                 @endforelse
             </div>

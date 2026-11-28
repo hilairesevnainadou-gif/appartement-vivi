@@ -953,3 +953,37 @@ data class CompteRetrait(
 
 /** « 0197000001 » → « 01 97 00 00 01 » ; un RIB reste tel quel. */
 fun numeroLisible(n: String): String = if (n.length == 10 && n.all(Char::isDigit)) n.chunked(2).joinToString(" ") else n
+
+/* ---------- Assistance (GET /assistance, POST /assistance/messages, POST /assistance/conseiller) ---------- */
+
+@Serializable
+data class ConversationAssistance(
+    val id: Long = 0,
+    val statut: String = "assistant",
+    @SerialName("statut_libelle") val statutLibelle: String? = null,
+    @SerialName("avec_equipe") val avecEquipe: Boolean = false,
+    val messages: List<MessageAssistance> = emptyList(),
+)
+
+@Serializable
+data class MessageAssistance(
+    val id: Long = 0,
+    val auteur: String = "assistant",   // utilisateur, assistant, equipe
+    val nom: String = "",
+    val texte: String = "",
+    val suggestions: List<String>? = null,
+    val fichier: FichierMessage? = null,
+    val date: String? = null,
+    val heure: String? = null,
+)
+
+/** Fichier joint à un message ; « url » est un lien signé, valable quelques heures. */
+@Serializable
+data class FichierMessage(
+    val nom: String = "",
+    val type: String = "",
+    val taille: Long = 0,
+    @SerialName("taille_libelle") val tailleLibelle: String = "",
+    val image: Boolean = false,
+    val url: String = "",
+)

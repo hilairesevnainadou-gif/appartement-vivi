@@ -73,6 +73,12 @@ Route::prefix('v1')->name('api.')->middleware('throttle:api')->group(function ()
             Route::get('/parrainage', 'parrainage')->name('parrainage');
         });
 
+        Route::controller(\App\Http\Controllers\Api\V1\AssistanceController::class)->prefix('assistance')->name('assistance.')->group(function () {
+            Route::get('/', 'show')->middleware('throttle:120,1')->name('show');
+            Route::post('/messages', 'envoyer')->middleware('throttle:30,1')->name('envoyer');
+            Route::post('/conseiller', 'conseiller')->middleware('throttle:10,1')->name('conseiller');
+        });
+
         Route::controller(SuppressionCompteController::class)->prefix('compte/suppression')->group(function () {
             Route::get('/', 'show')->name('compte.suppression');
             Route::post('/code', 'code')->middleware('throttle:envoi-code')->name('compte.suppression.code');

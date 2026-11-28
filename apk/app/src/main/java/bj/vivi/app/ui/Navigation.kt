@@ -91,6 +91,7 @@ import bj.vivi.app.ui.compte.EcranAide
 import bj.vivi.app.ui.compte.EcranCompteRetrait
 import bj.vivi.app.ui.compte.EcranSuppressionCompte
 import bj.vivi.app.ui.compte.EcranCompte
+import bj.vivi.app.ui.compte.EcranAssistance
 import bj.vivi.app.ui.compte.OngletAide
 import bj.vivi.app.ui.compte.EcranNotifications
 import bj.vivi.app.ui.compte.EcranParrainage
@@ -528,6 +529,7 @@ private fun Graphe(nav: NavHostController, depart: String, nonLues: Int, surNonL
         }
         composable(Routes.COMPTE) {
             EcranCompte(onConnexion = ::versConnexion, onNotifications = { nav.navigate("notifications") }, onParrainage = { nav.navigate("parrainage") }, onAide = { nav.navigate("aide/$it") }, onCompteRetrait = { nav.navigate("compte-retrait") },
+                onAssistance = { nav.navigate("assistance") { launchSingleTop = true } },
                 onReservations = { nav.navigate(Routes.MES_RESERVATIONS) { launchSingleTop = true } },
                 onSuppression = { nav.navigate("suppression-compte") { launchSingleTop = true } })
         }
@@ -592,6 +594,7 @@ private fun Graphe(nav: NavHostController, depart: String, nonLues: Int, surNonL
             })
         }
         composable("parrainage") { EcranParrainage(onRetour = retour) }
+        composable("assistance") { EcranAssistance(onRetour = retour) }
         composable("compte-retrait") { EcranCompteRetrait(onRetour = retour) }
         // Compte supprimé : la session fermée recrée le graphe (key) sur l'accueil visiteur
         composable("suppression-compte") { EcranSuppressionCompte(onRetour = retour) }
@@ -626,6 +629,7 @@ private fun Graphe(nav: NavHostController, depart: String, nonLues: Int, surNonL
                 onEspaceAgent = { nav.navigate(Routes.AGENT) },
                 onExplorer = { nav.navigate(Routes.EXPLORER) },
                 onNotifications = { nav.navigate("notifications") },
+                onAssistance = { nav.navigate("assistance") { launchSingleTop = true } },
                 onCompte = { nav.navigate(Routes.COMPTE) },
             )
         }
@@ -680,6 +684,7 @@ private fun ouvrirCible(nav: NavHostController, ecran: String?, reference: Strin
         "reservation", "avis" -> reference?.let { Routes.billet(it) }
         "pro_reservation" -> reference?.let { Routes.reservationPro(it) }
         "parrainage" -> "parrainage"
+        "assistance" -> "assistance"
         "solde" -> if (espacePro) "pro/revenus" else Routes.AGENT
         "agent" -> Routes.AGENT
         "pro_logement" -> id?.let { "pro/logement/$it" } ?: "pro/logements"
@@ -707,6 +712,7 @@ private fun naviguerDepuisLien(nav: NavHostController, lien: String): Boolean {
         chemin.startsWith("/pro/reservations") -> nav.navigate(Routes.PRO_RESERVATIONS)
         chemin.startsWith("/mon-compte") || chemin.startsWith("/mes-reservations") -> nav.navigate(Routes.MES_RESERVATIONS)
         chemin.startsWith("/parrainage") -> nav.navigate("parrainage")
+        chemin.startsWith("/assistance") -> nav.navigate("assistance")
         chemin.trimEnd('/').isEmpty() && uri?.host != null -> nav.navigate(nav.graph.startDestinationRoute ?: Routes.ACCUEIL) { launchSingleTop = true }
         // Recherche du site : /logements?categorie=salle
         chemin.trimEnd('/') == "/logements" ->

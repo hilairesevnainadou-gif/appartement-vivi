@@ -33,6 +33,7 @@
             @endif
             <li><a class="dropdown-item" href="{{ route('espace.client') }}"><i class="bi bi-ticket-perforated" aria-hidden="true"></i>Mes réservations</a></li>
             <li><a class="dropdown-item" href="{{ route('notifications') }}"><i class="bi bi-bell" aria-hidden="true"></i>Notifications</a></li>
+            <li><a class="dropdown-item" href="{{ route('assistance') }}"><i class="bi bi-headset" aria-hidden="true"></i>Assistance</a></li>
             <li><a class="dropdown-item" href="{{ route('parrainage') }}"><i class="bi bi-gift" aria-hidden="true"></i>Parrainage et bonus</a></li>
             <li><a class="dropdown-item" href="{{ route('profil') }}"><i class="bi bi-person" aria-hidden="true"></i>Mon profil</a></li>
             @if (($contexte ?? 'site') === 'pro')

@@ -28,6 +28,7 @@ class Permissions
         'exports.telecharger' => ['Télécharger les exports comptables', 'Finances'],
         'publicites.encaisser' => ['Encaisser les publicités des annonceurs', 'Finances'],
         'carte.voir' => ['Voir la carte des logements et la progression', 'Logements'],
+        'messagerie.ecrire' => ['Écrire aux collègues (messagerie interne)', 'Administration'],
         'documentation.voir' => ['Lire la documentation technique (API mobile, plateforme)', 'Administration'],
     ];
 

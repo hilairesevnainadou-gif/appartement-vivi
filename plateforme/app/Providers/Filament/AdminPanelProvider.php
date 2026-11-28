@@ -100,6 +100,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            // Agent d'assistance « en ligne » (y compris pendant les rafraîchissements automatiques des écrans)
+            ->authMiddleware([\App\Http\Middleware\PresenceAgentAssistance::class], isPersistent: true);
     }
 }

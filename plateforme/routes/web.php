@@ -98,6 +98,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications/{id}', [NotificationsController::class, 'ouvrir'])->name('notifications.ouvrir');
     Route::post('/notifications/tout-lu', [NotificationsController::class, 'toutLu'])->name('notifications.tout-lu');
 
+    // Assistance (à la place de WhatsApp) : assistant automatique puis équipe VIVI
+    Route::controller(\App\Http\Controllers\AssistanceController::class)->prefix('/assistance')->group(function () {
+        Route::get('/', 'index')->name('assistance');
+        Route::get('/messages', 'messages')->middleware('throttle:120,1')->name('assistance.messages');
+        Route::post('/messages', 'envoyer')->middleware('throttle:30,1')->name('assistance.envoyer');
+        Route::post('/conseiller', 'conseiller')->middleware('throttle:10,1')->name('assistance.conseiller');
+    });
+
     // Tunnel de réservation (lot 4)
     Route::post('/reserver/{slug}', [ReservationController::class, 'bloquer'])->middleware('throttle:20,1')->name('reservation.bloquer');
     Route::get('/reservations/{reference}/paiement', [ReservationController::class, 'paiement'])->name('reservation.paiement');
@@ -195,3 +203,8 @@ Route::post('/paiements/{paiement}/simulation', [PaiementController::class, 'sim
 */
 
 Route::get('/admin-exports/{type}', ExportsController::class)->middleware(['auth', 'throttle:20,1'])->name('admin.exports');
+
+// Fichiers joints aux messages (assistance, messagerie interne) : lien signé et limité dans le temps, sans session (utilisable par l'application)
+Route::get('/fichiers/{espace}/{message}', \App\Http\Controllers\FichierMessageController::class)
+    ->whereIn('espace', ['assistance', 'messagerie'])->whereNumber('message')
+    ->middleware(['signed', 'throttle:120,1'])->name('fichiers.message');

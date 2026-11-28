@@ -22,6 +22,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.SupportAgent
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Apartment
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -119,6 +120,7 @@ fun EcranPlus(
     onCompteRetrait: () -> Unit,
     onExplorer: () -> Unit,
     onNotifications: () -> Unit,
+    onAssistance: () -> Unit,
     onCompte: () -> Unit,
 ) {
     val u by Reseau.session.utilisateur.collectAsState()
@@ -168,6 +170,8 @@ fun EcranPlus(
             Carte(remplissage = PaddingValues(vertical = 4.dp)) {
                 Column {
                     LigneCompte(Icons.Outlined.Notifications, "Notifications", null, null, onNotifications)
+                    Separateur(Modifier.padding(start = 56.dp))
+                    LigneCompte(Icons.Outlined.SupportAgent, "Assistance", "Une question ? Écrivez-nous ici", null, onAssistance)
                     Separateur(Modifier.padding(start = 56.dp))
                     LigneCompte(Icons.Outlined.Search, "Explorer logements et salles", "Réserver comme un client", null, onExplorer)
                     Separateur(Modifier.padding(start = 56.dp))

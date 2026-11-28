@@ -111,6 +111,7 @@
                     <div class="col-6 col-md-3">
                         <h2>Aide</h2>
                         <ul>
+                            <li><a href="{{ route('assistance') }}">Assistance en ligne</a></li>
                             <li><a href="{{ route('aide.annulation') }}">Annulation et report</a></li>
                             <li><a href="{{ route('aide.conditions') }}">Conditions générales</a></li>
                             @if (\App\Support\Parametres::get('confidentialite_publiee'))

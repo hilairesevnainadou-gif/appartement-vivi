@@ -72,6 +72,7 @@
                 <a class="retour" href="{{ route('profil') }}" @if ($page === 'profil') aria-current="page" @endif><i class="bi bi-person" aria-hidden="true"></i>Mon profil</a>
                 <a class="retour" href="{{ route('notifications') }}" @if ($page === 'notifications') aria-current="page" @endif><i class="bi bi-bell" aria-hidden="true"></i>Notifications
                     @if ($nonLues)<span class="pro-side__badge" aria-label="{{ $nonLues }} non lues">{{ $nonLues > 9 ? '9+' : $nonLues }}</span>@endif</a>
+                <a class="retour" href="{{ route('assistance') }}" @if ($page === 'assistance') aria-current="page" @endif><i class="bi bi-headset" aria-hidden="true"></i>Assistance</a>
                 <a class="retour" href="{{ route('accueil') }}"><i class="bi bi-box-arrow-left" aria-hidden="true"></i>Retour au site client</a>
                 <form method="POST" action="{{ route('deconnexion') }}">
                     @csrf

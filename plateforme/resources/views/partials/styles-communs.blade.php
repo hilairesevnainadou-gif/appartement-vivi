@@ -8,6 +8,16 @@
             display:inline-flex;align-items:center;justify-content:center;text-align:center}
         .btn-duo > .btn-lg{font-size:1rem;min-height:52px}
     }
+    /* Boutons secondaires (.btn-ghost, 68 boutons du site) : contour vert VIVI comme .btn-outline-primary, au lieu du gris */
+    .btn-ghost{--bs-btn-color:var(--vivi-teal-700);--bs-btn-bg:#fff;--bs-btn-border-color:var(--vivi-teal-700);--bs-btn-border-width:1.5px;
+        --bs-btn-hover-color:#fff;--bs-btn-hover-bg:var(--vivi-teal-700);--bs-btn-hover-border-color:var(--vivi-teal-700);
+        --bs-btn-active-color:#fff;--bs-btn-active-bg:var(--vivi-teal-800);--bs-btn-active-border-color:var(--vivi-teal-800);
+        --bs-btn-disabled-color:var(--vivi-muted);--bs-btn-disabled-bg:#fff;--bs-btn-disabled-border-color:var(--vivi-line-strong);
+        --bs-btn-focus-shadow-rgb:19,111,110;font-weight:600}
+    .btn-outline-primary{--bs-btn-border-width:1.5px;font-weight:600}
+    /* « Tout marquer comme lu » de la cloche : petit bouton VIVI arrondi (au lieu d'un lien souligné) */
+    .cloche__tout-lu{min-height:32px;padding:.25rem .75rem;font-size:.8rem;border-radius:999px;gap:.3rem}
+    .cloche__tete strong{color:var(--vivi-ink)}
     /* Boutons − / + des compteurs : même forme que les boutons du site (coins arrondis, vert VIVI) */
     .stepper button{border-radius:12px;border:1.5px solid var(--vivi-teal-700);color:var(--vivi-teal-700);font-weight:600}
     .stepper button:hover:not(:disabled){background:var(--vivi-teal-700);border-color:var(--vivi-teal-700);color:#fff}
