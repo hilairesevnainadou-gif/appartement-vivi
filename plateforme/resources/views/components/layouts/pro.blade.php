@@ -44,6 +44,8 @@
     <link rel="apple-touch-icon" href="{{ asset('images/logo/apple-touch-icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.styles-communs')
+    @include('partials.pro-styles')
+    <script>try { if (localStorage.getItem('vivi-pro-menu') === 'reduit') document.documentElement.classList.add('pro-reduit') } catch (e) {}</script>
     @stack('head')
 </head>
 <body class="pro" data-page="{{ $page }}">
@@ -55,6 +57,11 @@
                 <img src="{{ asset('images/logo/vivi-symbole-blanc.svg') }}" alt="" width="40" height="40">
                 <span class="vivi-brand__text"><b>VIVI</b><small>Appartements<br>&amp; salles.</small></span>
             </a>
+            {{-- Ordinateur : menu réduit aux icônes, choix mémorisé dans ce navigateur --}}
+            <button class="pro-side__reduire" type="button" aria-label="Réduire le menu" title="Réduire ou agrandir le menu"
+                onclick="const r = document.documentElement.classList.toggle('pro-reduit'); this.setAttribute('aria-label', r ? 'Agrandir le menu' : 'Réduire le menu'); try { localStorage.setItem('vivi-pro-menu', r ? 'reduit' : 'large') } catch (e) {}">
+                <i class="bi bi-layout-sidebar" aria-hidden="true"></i><span class="pro-libelle">Réduire le menu</span>
+            </button>
             <div class="pro-side__label">Espace {{ mb_strtolower($libelleRole) }}</div>
             <nav aria-label="Menu {{ mb_strtolower($libelleRole) }}">
                 <ul class="pro-nav">
@@ -66,17 +73,17 @@
             <div class="pro-side__foot">
                 <div class="pro-user">
                     <span class="avatar" aria-hidden="true">{{ $initiales }}</span>
-                    <span><strong>{{ $utilisateur->name }}</strong><small>{{ $libelleRole }}</small></span>
+                    <span class="pro-libelle"><strong>{{ $utilisateur->name }}</strong><small>{{ $libelleRole }}</small></span>
                 </div>
                 @php $nonLues = $utilisateur->notificationsSite()->whereNull('read_at')->count(); @endphp
-                <a class="retour" href="{{ route('profil') }}" @if ($page === 'profil') aria-current="page" @endif><i class="bi bi-person" aria-hidden="true"></i>Mon profil</a>
-                <a class="retour" href="{{ route('notifications') }}" @if ($page === 'notifications') aria-current="page" @endif><i class="bi bi-bell" aria-hidden="true"></i>Notifications
+                <a class="retour" href="{{ route('profil') }}" title="Mon profil" @if ($page === 'profil') aria-current="page" @endif><i class="bi bi-person" aria-hidden="true"></i><span class="pro-libelle">Mon profil</span></a>
+                <a class="retour" href="{{ route('notifications') }}" title="Notifications" @if ($page === 'notifications') aria-current="page" @endif><i class="bi bi-bell" aria-hidden="true"></i><span class="pro-libelle">Notifications</span>
                     @if ($nonLues)<span class="pro-side__badge" aria-label="{{ $nonLues }} non lues">{{ $nonLues > 9 ? '9+' : $nonLues }}</span>@endif</a>
-                <a class="retour" href="{{ route('assistance') }}" @if ($page === 'assistance') aria-current="page" @endif><i class="bi bi-headset" aria-hidden="true"></i>Assistance</a>
-                <a class="retour" href="{{ route('accueil') }}"><i class="bi bi-box-arrow-left" aria-hidden="true"></i>Retour au site client</a>
+                <a class="retour" href="{{ route('assistance') }}" title="Assistance" @if ($page === 'assistance') aria-current="page" @endif><i class="bi bi-headset" aria-hidden="true"></i><span class="pro-libelle">Assistance</span></a>
+                <a class="retour" href="{{ route('accueil') }}" title="Retour au site client"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span class="pro-libelle">Retour au site client</span></a>
                 <form method="POST" action="{{ route('deconnexion') }}">
                     @csrf
-                    <button class="retour" type="submit"><i class="bi bi-power" aria-hidden="true"></i>Déconnexion</button>
+                    <button class="retour" type="submit" title="Déconnexion"><i class="bi bi-power" aria-hidden="true"></i><span class="pro-libelle">Déconnexion</span></button>
                 </form>
             </div>
         </aside>

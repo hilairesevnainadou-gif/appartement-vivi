@@ -231,6 +231,33 @@ Le billet contient aussi `actions` : `payer`, `reporter`, `annuler`, `donner_avi
 | DELETE | `/appareils` | `{ jeton }` : ce téléphone ne reçoit plus de push |
 | GET | `/parrainage` | Code, lien, message à partager, bonus disponible, historique, filleuls |
 
+### Assistance (à la place de WhatsApp)
+
+Même conversation que la page « Assistance » du site. L'assistant automatique répond tout de suite ; un conseiller VIVI prend le relais. Quand il répond, la notification porte la cible `ecran=assistance`.
+
+| Méthode | Chemin | Rôle |
+|---|---|---|
+| GET | `/assistance?apres=<id>` | Conversation en cours. Sans `apres`, tous les messages ; avec, seulement les nouveaux (à rappeler toutes les 8 s quand l'écran est ouvert) |
+| POST | `/assistance/messages` | `{ texte }` en JSON, ou **multipart** `texte` (facultatif) + `fichier`. Renvoie 201 avec le message et la réponse éventuelle de l'assistant |
+| POST | `/assistance/conseiller` | Passage direct à un conseiller |
+
+```json
+{ "data": {
+  "id": 12, "statut": "equipe", "statut_libelle": "Attend l’équipe", "avec_equipe": true,
+  "messages": [
+    { "id": 85, "auteur": "utilisateur", "nom": "Vous", "texte": "Voici la facture", "suggestions": [],
+      "fichier": { "nom": "facture.pdf", "type": "application/pdf", "taille": 120344, "taille_libelle": "118 Ko",
+                   "image": false, "url": "https://…/fichiers/assistance/85?expires=…&signature=…" },
+      "date": "2026-11-29T10:12:00+01:00", "heure": "10:12" },
+    { "id": 86, "auteur": "equipe", "nom": "Optio · Équipe VIVI", "texte": "Merci, je regarde.", "suggestions": [], "fichier": null, "heure": "10:14" }
+  ]
+} }
+```
+
+- `auteur` : `utilisateur`, `assistant` ou `equipe`. `suggestions` : réponses rapides à proposer après un message de l'assistant (« Parler à un conseiller » a son propre bouton).
+- **Fichier joint** : images, PDF, Word, Excel ou texte, 10 Mo au plus ; sinon erreur 422 sur `fichier`. `texte` peut être vide s'il y a un fichier.
+- `fichier.url` est un **lien signé valable 4 heures**, à ouvrir sans jeton. Les images s'affichent ; les autres fichiers se téléchargent. Rechargez la conversation pour obtenir un lien neuf.
+
 ### Supprimer le compte (exigé par Google Play)
 
 | Méthode | Chemin | Rôle |

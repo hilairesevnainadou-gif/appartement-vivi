@@ -51,7 +51,7 @@
 @endphp
 
 <x-layouts.pro :titre="$nouveau ? 'Nouveau logement' : $l->titre" page="logements">
-    <div style="max-width:880px">
+    <div class="pro-fiche">
         <a class="back-link" href="{{ route('pro.logements') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Logements et salles</a>
         <div class="pro-head mt-1">
             <div>
@@ -172,6 +172,8 @@
                     </div>
                     {{-- Gestion : le propriétaire accueille lui-même, ou confie l'accueil à VIVI --}}
                     @php $modeChoisi = $val('mode_gestion', $l->mode_gestion?->value ?? 'proprietaire'); @endphp
+                    {{-- Grand écran : colonne de droite (accueil des clients, équipements) --}}
+                    <div class="pro-fiche__cote">
                     <div class="panel">
                         <h2 id="t-gestion">Qui accueille vos clients ?</h2>
                         <div class="role-choice mt-2" role="radiogroup" aria-labelledby="t-gestion">
@@ -209,6 +211,7 @@
                                 </div>
                             @endforeach
                         </div>
+                    </div>
                     </div>
                 </div>
 

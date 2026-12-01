@@ -118,7 +118,8 @@ Règles inscrites dans le modèle :
 | Réservations | Réservations, avis clients | Consultation, modération des avis | Consultation des réservations |
 | Finances | Paiements reçus, retraits propriétaires | Tout | Tout, dont la validation des retraits |
 | Abonnements | Abonnements, formules d'abonnement | Tout | Abonnements ; consultation des formules |
-| Administration | Utilisateurs, paramètres | Tout | Aucun accès |
+| Assistance | Conversations des clients et propriétaires, agents d'assistance | Tout, désignation des agents | Selon les permissions `assistance.voir` / `assistance.gerer` |
+| Administration | Messagerie interne, utilisateurs, paramètres, rôles et permissions, journal, alertes, documentation | Tout | Messagerie interne (lecture ; écriture avec `messagerie.ecrire`) |
 
 Les droits sont définis dans chaque ressource (`$rolesLecture`, `$rolesEcriture`, `$actionsInterdites`) et appliqués par `App\Filament\Concerns\AccesParRole`.
 
@@ -314,7 +315,7 @@ Par défaut le prix des services revient à VIVI (Administration › Paramètres
 
 ## Documentation technique dans l'administration
 
-Administration › Documentation technique (`/admin/documentation`) affiche ce README et `docs/API-mobile.md`, relus à chaque visite. Permission « documentation.voir » : l'administrateur l'a toujours ; le rôle **Technicien** (accès à l'administration, documentation, alertes et journal, sans les finances) l'a au départ. On donne le rôle dans Administration › Utilisateurs, et on peut cocher la permission pour d'autres rôles dans Rôles et permissions.
+Administration › Documentation technique (`/admin/documentation`) affiche ce README et `docs/API-mobile.md`, relus à chaque visite. Chaque document est découpé en chapitres (titres `##`) : le sommaire est à gauche, un seul chapitre s'affiche à la fois (`?doc=…&chapitre=…`), avec « Précédent / Suivant » et une recherche dans le sommaire. Permission « documentation.voir » : l'administrateur l'a toujours ; le rôle **Technicien** (accès à l'administration, documentation, alertes et journal, sans les finances) l'a au départ. On donne le rôle dans Administration › Utilisateurs, et on peut cocher la permission pour d'autres rôles dans Rôles et permissions.
 | Accès | l'agent ne voit ni le calendrier, ni les clients, ni le scanner ; un agent peut aussi être client, gestionnaire ou propriétaire d'autres logements |
 
 ## Après-vente (`App\Services\ApresVente`)
@@ -339,7 +340,7 @@ Administration › Documentation technique (`/admin/documentation`) affiche ce R
 
 Règles :
 
-- **Abonnement obligatoire** : un logement n'est visible des clients (recherche, fiche, réservation) que si son propriétaire a un abonnement en cours. Un nouveau logement part en vérification si la formule le permet (nombre de logements), sinon il reste en brouillon. `php artisan vivi:expirer-abonnements` (chaque nuit) marque les abonnements échus.
+- **Abonnement obligatoire** (propriétaires au modèle « abonnement », voir « Rémunération de VIVI par les propriétaires ») : un logement n'est visible des clients (recherche, fiche, réservation) que si son propriétaire a un abonnement en cours. Un nouveau logement part en vérification si la formule le permet (nombre de logements), sinon il reste en brouillon. `php artisan vivi:expirer-abonnements` (chaque nuit) marque les abonnements échus.
 - **Renouvellement** : la même formule prolonge la période en cours ; une autre formule commence au paiement et remplace la précédente (sans prorata).
 - **Scanner** : 20 vérifications par minute au plus (pour empêcher de deviner un code de secours) ; seule la réservation vérifiée à l'instant peut être démarrée ; le code de secours n'est jamais affiché au propriétaire.
 - **Caméra** : BarcodeDetector du navigateur, sinon jsQR. Elle demande une connexion https (ou localhost).
@@ -424,9 +425,66 @@ SMSTO_EXPEDITEUR=VIVI
 
 Changer de fournisseur (un agrégateur béninois par exemple) revient à écrire une classe qui implémente `AppSmsSms` et à l'ajouter dans `AppServiceProvider`.
 
+## Rémunération de VIVI par les propriétaires (`App\Services\ModeleEconomique`)
+
+Deux modèles :
+
+| Modèle | Le propriétaire | Ses logements | Ses retraits |
+| --- | --- | --- | --- |
+| `abonnement` | paie une formule mensuelle | visibles tant que l'abonnement est en cours ; quotas de la formule | versés en entier |
+| `commission` | ne paie pas de formule | visibles sans abonnement ; maximums des Paramètres (999 logements ou salles, 99 gestionnaires = illimité) | VIVI garde le taux de commission sur chaque retrait |
+
+- **Règle générale** : Paramètres › Commissions › Propriétaires (`modele_defaut`, `commission_retrait_taux`).
+- **Exception par propriétaire** : Utilisateurs › modifier : modèle imposé (`users.modele_economique`) et/ou taux personnalisé (`users.commission_retrait_taux`).
+- Un agent marketing reçoit toujours ses retraits en entier.
+
+## Assistance (`/assistance`, application, Administration › Assistance)
+
+Elle remplace WhatsApp pour joindre VIVI. C'est une seule conversation ouverte par personne, la même sur le site et dans l'application.
+
+1. **L'assistant automatique** (`App\Services\AssistantVivi`, mots-clés) répond tout de suite aux questions courantes et propose des réponses rapides.
+2. **Passage à l'équipe** : sur le bouton « Parler à un conseiller », ou après deux questions sans réponse. La conversation est **attribuée automatiquement** (`App\Services\AttributionAssistance`) à l'agent en ligne (vu dans l'administration il y a moins de 5 minutes) le moins chargé. Sans agent en ligne, elle attend : le premier agent disponible qui ouvre l'administration la reçoit.
+3. **Le conseiller répond** dans Administration › Assistance (`ConversationResource`). La personne est prévenue (notification, push, email). « Marquer résolue » clôt la conversation ; un nouveau message en ouvre une autre.
+
+Agents :
+
+- l'administrateur désigne les agents (bouton « Agents d'assistance » de la liste) : cela donne `assistance.voir` et `assistance.gerer` ;
+- chaque agent se met en pause ou disponible (bouton « Disponibilité ») ;
+- l'administrateur peut attribuer une conversation à la main ; un agent peut « prendre » une conversation en attente.
+
+La présence est notée par le middleware `PresenceAgentAssistance` : `users.vu_admin_le`, au plus une écriture par minute. Il distribue aussi les conversations en attente à l'agent disponible qui arrive.
+
+## Messagerie interne (Administration › Messagerie interne)
+
+Discussion entre les membres de l'équipe (comptes actifs ayant accès à l'administration). Le code est dans `App\Filament\Pages\Messagerie`, `App\Services\MessagerieInterne` et la table `messages_internes`.
+
+- **Écrire** demande la permission `messagerie.ecrire` (Rôles et permissions). Au départ, seul l'administrateur l'a. Sans elle, on lit ses messages reçus, en lecture seule. Le serveur refuse l'envoi même si l'écran est contourné.
+- **Destinataires** : membres de l'équipe seulement. Un client ou un propriétaire n'en fait pas partie.
+- **Alerte** : le destinataire est prévenu dans sa cloche, une fois par collègue tant qu'il n'a pas lu. Le menu affiche le nombre de messages non lus.
+- **Affichage** : point vert « en ligne », état « envoyé / lu », rafraîchissement toutes les 5 secondes.
+
+## Fichiers joints (assistance et messagerie interne)
+
+Le client (site et application), le conseiller et les membres de l'équipe peuvent joindre un fichier à un message (`App\Support\PieceJointe`, colonnes `fichier_*` des tables `messages_assistance` et `messages_internes`).
+
+- **Types** : images (JPEG, PNG, WebP, GIF), PDF, Word, Excel, texte ; 10 Mo au plus. Le SVG et le HTML sont refusés, car ils pourraient exécuter du code.
+- **Rangement** : disque privé `local` (`storage/app/private/assistance/{conversation}/…` et `…/messagerie/…`), jamais servi directement.
+- **Ouverture** : lien signé valable 4 heures (route `fichiers.message`, `/fichiers/{assistance|messagerie}/{message}`), donné seulement aux personnes de la conversation. Il fonctionne sans session, donc aussi dans l'application. Les images s'affichent, les autres fichiers se téléchargent.
+- **Fichier envoyé seul** à l'assistant automatique : il répond qu'il ne lit pas les fichiers et propose un conseiller.
+- **Suppression** : supprimer un message efface son fichier.
+
 ## Paramètres métier
 
-Modifiables par l'administrateur dans **Administration › Paramètres**, sans toucher au code : taux de commission, bénéficiaire des services à la carte, notifications SMS et email, délai de report (3 h), fenêtre de report (10 jours), durée de blocage du créneau, villes, modes de règlement des retraits.
+Modifiables par l'administrateur dans **Administration › Paramètres** (`App\Filament\Pages\Parametres`), sans toucher au code. La page est rangée en quatre onglets (l'onglet ouvert est gardé dans l'adresse : `?onglet=…`) ; les explications secondaires sont dans l'icône (i) de chaque champ :
+
+| Onglet | Réglages |
+| --- | --- |
+| Commissions | commission client des logements, tranches des salles, bénéficiaire des services à la carte ; modèle de rémunération par les propriétaires, commission sur retrait, maximums sur commission ; essai gratuit et promotion des abonnements |
+| Réservations | délai et fenêtre de report, créneau retenu pendant le paiement ; parrainage et bonus ; notifications SMS et email |
+| Contact et site | WhatsApp, téléphone, email, adresse, message pré-rempli, politique de confidentialité ; réseaux sociaux ; villes et modes de règlement |
+| Application | boutons de téléchargement (APK, Google Play, App Store) ; publicité dans l'application et Google AdMob |
+
+La présentation (onglets turquoise, icônes des sections) est dans `resources/views/filament/pages/parametres-styles.blade.php`, chargé seulement sur cette page.
 
 Dans le code, on les lit avec `App\Support\Parametres::get('cle')`. Sans valeur enregistrée, c'est celle de `config/vivi.php` qui s'applique.
 

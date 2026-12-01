@@ -87,8 +87,11 @@ class AdminPanelProvider extends PanelProvider
                 TableauDeBord::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->maxContentWidth('7xl')
+            ->maxContentWidth(\Filament\Support\Enums\Width::Full)   // toute la largeur : pas de grandes marges vides sur les grands écrans
             ->sidebarWidth('18rem')
+            // Bouton dans la barre du haut : menu réduit aux icônes (choix mémorisé par le navigateur)
+            ->sidebarCollapsibleOnDesktop()
+            ->collapsedSidebarWidth('76px')
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

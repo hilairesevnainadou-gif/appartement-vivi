@@ -52,7 +52,7 @@
         @endif
     </section>
 
-    <div class="d-grid gap-3">
+    <div class="d-grid gap-3 pro-listings">
         @forelse ($logements as $l)
             @php
                 $e = $etats[$l->statut->value];

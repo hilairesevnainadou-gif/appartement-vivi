@@ -196,8 +196,15 @@ class AgentsMarketingTest extends TestCase
     public function test_la_documentation_technique_est_lisible_par_l_admin_et_le_technicien(): void
     {
         $admin = tap(User::factory()->create(['actif' => true]), fn (User $u) => $u->assignRole(Role::Administrateur->value));
-        $this->actingAs($admin)->get('/admin/documentation')->assertOk()->assertSee('API de l', false)->assertSee('/agent/retraits');
-        $this->get('/admin/documentation?doc=plateforme')->assertOk()->assertSee('Agents marketing');
+        // Un chapitre à la fois : le sommaire liste tous les chapitres, le contenu est celui du chapitre demandé
+        $this->actingAs($admin)->get('/admin/documentation')->assertOk()->assertSee('API de l', false)->assertSee('Agent marketing')->assertDontSee('/agent/retraits');
+        $this->get('/admin/documentation?doc=api&chapitre=agent-marketing')->assertOk()->assertSee('/agent/retraits')->assertSee('Chapitre 8 sur', false);
+        $this->get('/admin/documentation?doc=plateforme&chapitre=assistance')->assertOk()
+            ->assertSee('Agents marketing')->assertSee('attribuée automatiquement', false);
+        // Le lien du README vers docs/API-mobile.md ouvre l'onglet API (pas /admin/docs/API-mobile.md, qui n'existe pas)
+        $this->get('/admin/documentation?doc=plateforme&chapitre=api-de-lapplication-mobile')->assertOk()
+            ->assertSee('documentation?doc=api', false)->assertDontSee('href="docs/API-mobile.md"', false);
+        $this->get('/admin/documentation?doc=plateforme&chapitre=inconnu')->assertOk()->assertSee('Chapitre 1 sur', false);
 
         $technicien = tap(User::factory()->create(['actif' => true]), fn (User $u) => $u->assignRole(Role::Technicien->value));
         $this->actingAs($technicien)->get('/admin/documentation')->assertOk();

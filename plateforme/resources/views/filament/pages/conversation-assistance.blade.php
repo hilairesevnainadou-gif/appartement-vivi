@@ -10,7 +10,7 @@
 @endphp
 <x-filament-panels::page>
     <style>
-        .va{display:grid;gap:16px;max-width:920px}
+        .va{display:grid;gap:16px}
         .va-carte{background:#fff;border:1px solid var(--vivi-line);border-radius:var(--vivi-radius);box-shadow:var(--vivi-shadow-sm);overflow:hidden}
         .va-qui{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 18px}
         .va-qui__avatar{width:48px;height:48px;border-radius:50%;background:var(--vivi-teal-700);color:#fff;display:grid;place-items:center;font-weight:700;font-family:var(--vivi-font-title);flex:none}
@@ -57,6 +57,15 @@
         .va-close{padding:14px 18px;border-top:1px solid var(--vivi-line);font-size:.88rem;color:var(--vivi-muted);background:#fff}
         .va-erreur{color:#b83a2b;font-size:.82rem;margin:0}
         @media (max-width:640px){.va-msg{max-width:92%}.va-puces{margin-left:0}}
+        /* Grand écran : la personne en colonne à gauche, la discussion sur toute la largeur restante */
+        @media (min-width:1280px){
+            .va{grid-template-columns:300px minmax(0,1fr);align-items:start}
+            .va-qui{position:sticky;top:80px;flex-direction:column;align-items:flex-start;text-align:left}
+            .va-qui > *{align-self:flex-start}
+            .va-puces{margin-left:0}
+            .va-fil{max-height:calc(100vh - 360px);min-height:380px}
+            .va-msg{max-width:70%}
+        }
     </style>
 
     <div class="va">

@@ -20,6 +20,25 @@ class EditLogement extends EditRecord
 {
     protected static string $resource = LogementResource::class;
 
+    /**
+     * Onglets en haut de la fiche : « Fiche » (le formulaire) puis tarifs, créneaux, jours bloqués et photos,
+     * au lieu de listes rangées tout en bas, sous le bouton d'enregistrement.
+     */
+    public function hasCombinedRelationManagerTabsWithContent(): bool
+    {
+        return true;
+    }
+
+    public function getContentTabLabel(): ?string
+    {
+        return $this->record->estSalle() ? 'Fiche de la salle' : 'Fiche du logement';
+    }
+
+    public function getContentTabIcon(): string|\BackedEnum|\Illuminate\Contracts\Support\Htmlable|null
+    {
+        return Heroicon::OutlinedDocumentText;
+    }
+
     protected function getHeaderActions(): array
     {
         return [
