@@ -154,11 +154,16 @@ class Abonnements
         });
     }
 
-    /** Propriétaire sur commission : aucune formule à payer (il paierait deux fois). @throws ReservationImpossible */
+    /**
+     * L'abonnement est une option : un propriétaire sur la commission générale peut choisir une formule
+     * (pas de commission sur ses retraits tant qu'elle court). Seule la commission imposée par l'administrateur l'en empêche.
+     *
+     * @throws ReservationImpossible
+     */
     private function refuserSiCommission(User $proprietaire): void
     {
-        if (app(ModeleEconomique::class)->surCommission($proprietaire)) {
-            throw new ReservationImpossible('Vous travaillez sur commission : aucun abonnement n’est nécessaire pour publier vos logements.');
+        if (! app(ModeleEconomique::class)->peutChoisirAbonnement($proprietaire)) {
+            throw new ReservationImpossible('Vos conditions avec VIVI sont fixées sur commission : contactez l’équipe VIVI pour passer à un abonnement.');
         }
     }
 

@@ -71,7 +71,7 @@ class UserForm
                             ->options(ModeleEconomique::options())
                             ->placeholder('Règle générale')
                             ->live()
-                            ->helperText('Abonnement : il paie une formule, ses retraits sont versés en entier. Commission : pas de formule, VIVI garde un pourcentage de chaque retrait.'),
+                            ->helperText('Règle générale : il suit les Paramètres (sur commission, il peut quand même choisir une formule d’abonnement). Abonnement : formule obligatoire pour publier, retraits versés en entier. Commission imposée : VIVI garde un pourcentage de chaque retrait et il ne peut pas prendre de formule.'),
                         TextInput::make('commission_retrait_taux')
                             ->label('Taux de commission personnalisé')
                             ->numeric()->minValue(0)->maxValue(100)->step(0.5)->suffix('%')

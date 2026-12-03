@@ -35,6 +35,11 @@
         .pro-listings{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
     }
 
+    /* Cartes de formules : la commission + trois abonnements sur une seule rangée */
+    @media (min-width:992px) and (max-width:1599.98px){ .plans.plans--4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+    @media (min-width:1600px){ .plans.plans--4{grid-template-columns:repeat(4,minmax(0,1fr))} }
+    .plan__type{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--vivi-teal-700);margin:0 0 .35rem}
+
     /* Fiche d'un logement */
     .pro-fiche{max-width:880px}
     .pro-fiche__cote{margin-top:16px}

@@ -237,6 +237,7 @@ class CaisseEtDelegationsTest extends TestCase
 
     public function test_pas_de_gestionnaire_sans_formule_qui_l_inclut_ni_un_autre_proprietaire(): void
     {
+        \App\Support\Parametres::enregistrer(['modele_defaut' => 'abonnement']);   // règle « abonnement obligatoire » (la règle par défaut est la commission)
         $this->actingAs($this->proprio);
         $this->post('/pro/gestionnaires', ['nom' => 'Serge Agbo', 'identifiant' => '0197000030', 'logements' => [$this->logement->id]])
             ->assertSessionHasErrors('identifiant');   // pas d'abonnement : aucun gestionnaire inclus

@@ -434,8 +434,9 @@ Deux modèles :
 | `abonnement` | paie une formule mensuelle | visibles tant que l'abonnement est en cours ; quotas de la formule | versés en entier |
 | `commission` | ne paie pas de formule | visibles sans abonnement ; maximums des Paramètres (999 logements ou salles, 99 gestionnaires = illimité) | VIVI garde le taux de commission sur chaque retrait |
 
-- **Règle générale** : Paramètres › Commissions › Propriétaires (`modele_defaut`, `commission_retrait_taux`).
-- **Exception par propriétaire** : Utilisateurs › modifier : modèle imposé (`users.modele_economique`) et/ou taux personnalisé (`users.commission_retrait_taux`).
+- **Règle générale** : Paramètres › Commissions › Propriétaires (`modele_defaut`, `commission_retrait_taux`). Depuis le 01/12/2026, c'est la **commission sur retrait** (migration `2026_12_01_100000_commission_sur_retrait_par_defaut`) : elle est mise en avant sur la page publique Propriétaires, l'accueil et les conditions générales.
+- **Abonnement en option** : un propriétaire qui suit la règle générale « commission » peut choisir lui-même une formule (page « Conditions VIVI » de son espace, ou la section « En option » de la page Propriétaires). Tant que la formule court, il passe au modèle `abonnement` (retraits versés en entier, quotas de la formule) ; à son terme, il revient à la commission sans rien faire. Pas d'essai gratuit dans ce cas : la publication est déjà sans frais fixes. `ModeleEconomique::peutChoisirAbonnement()`.
+- **Exception par propriétaire** : Utilisateurs › modifier : modèle imposé (`users.modele_economique`) et/ou taux personnalisé (`users.commission_retrait_taux`). Une commission **imposée** empêche de prendre une formule.
 - Un agent marketing reçoit toujours ses retraits en entier.
 
 ## Assistance (`/assistance`, application, Administration › Assistance)

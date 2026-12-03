@@ -55,6 +55,7 @@ class EspacesTest extends TestCase
 
     public function test_le_tableau_de_bord_montre_les_arrivees_les_revenus_et_le_solde(): void
     {
+        \App\Support\Parametres::enregistrer(['modele_defaut' => 'abonnement']);   // règle « abonnement obligatoire » (la règle par défaut est la commission)
         $proprio = $this->utilisateur(Role::Proprietaire, 'Rodrigue Houngbo');
         $client = $this->utilisateur(Role::Client, 'Mireille Adjovi');
         $lagune = $this->logement($proprio);

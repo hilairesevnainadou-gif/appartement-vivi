@@ -199,6 +199,7 @@ class ParrainageEtPromotionsTest extends TestCase
 
     public function test_essai_gratuit_une_seule_fois(): void
     {
+        \App\Support\Parametres::enregistrer(['modele_defaut' => 'abonnement']);   // règle « abonnement obligatoire » (la règle par défaut est la commission)
         Parametres::enregistrer(['essai_actif' => true, 'essai_jours' => 14, 'essai_formule_id' => 0]);
         $nouveau = $this->utilisateur(Role::Proprietaire);
         $formule = FormuleAbonnement::create(['nom' => 'Confort', 'prix_mensuel' => 12000, 'logements_max' => 3, 'gestionnaires_max' => 1, 'actif' => true]);

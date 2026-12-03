@@ -27,9 +27,16 @@ class AbonnementController extends Controller
 
         $modele = app(\App\Services\ModeleEconomique::class);
 
+        $commission = ($q = $modele->quotas($proprietaire)) ? $q + ['taux' => $modele->taux($proprietaire)] : null;
+        $facultatif = \App\Services\ModeleEconomique::defaut() === \App\Services\ModeleEconomique::COMMISSION && $modele->peutChoisirAbonnement($proprietaire);
+
         return view('pro.abonnement', [
-            // Sur commission : pas de formule, page des conditions (quotas des Paramètres et taux retenu sur les retraits)
-            'commission' => ($q = $modele->quotas($proprietaire)) ? $q + ['taux' => $modele->taux($proprietaire)] : null,
+            // Sur commission : page des conditions (quotas des Paramètres et taux retenu sur les retraits)
+            'commission' => $commission,
+            // … et les formules en option, sauf si l'administrateur a imposé la commission à ce propriétaire
+            'abonnementEnOption' => $commission && $formules->isNotEmpty() && $modele->peutChoisirAbonnement($proprietaire),
+            // Abonné alors que la règle générale est la commission : retour à la commission au terme de la formule
+            'abonnementFacultatif' => ! $commission && $facultatif,
             'actif' => $actif,
             // Renouvellement déjà payé, qui commence après la période en cours
             'suivant' => $actif ? $proprietaire->abonnements()->with('formule')->where('statut', StatutAbonnement::Actif)

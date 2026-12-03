@@ -179,6 +179,7 @@ class EspaceProprietaireTest extends TestCase
 
     public function test_sans_abonnement_le_logement_reste_en_brouillon(): void
     {
+        \App\Support\Parametres::enregistrer(['modele_defaut' => 'abonnement']);   // règle « abonnement obligatoire » (la règle par défaut est la commission)
         $this->actingAs($this->proprio)->post('/pro/logements', $this->fiche())->assertRedirect()->assertSessionHas('statut');
 
         $this->assertSame(StatutLogement::Brouillon, Logement::where('titre', 'Résidence Les Cocotiers')->firstOrFail()->statut);
@@ -324,6 +325,7 @@ class EspaceProprietaireTest extends TestCase
 
     public function test_souscrire_un_abonnement_par_le_paiement(): void
     {
+        \App\Support\Parametres::enregistrer(['modele_defaut' => 'abonnement']);   // règle « abonnement obligatoire » (la règle par défaut est la commission)
         $confort = FormuleAbonnement::create(['nom' => 'Confort', 'prix_mensuel' => 12000, 'logements_max' => 3, 'gestionnaires_max' => 1, 'actif' => true]);
         $this->actingAs($this->proprio);
 
@@ -376,6 +378,7 @@ class EspaceProprietaireTest extends TestCase
 
     public function test_sans_abonnement_les_logements_sortent_de_la_recherche(): void
     {
+        \App\Support\Parametres::enregistrer(['modele_defaut' => 'abonnement']);   // règle « abonnement obligatoire » (la règle par défaut est la commission)
         $this->get('/logements')->assertDontSee('Studio Lagune');
         $this->get('/logements/studio-lagune')->assertNotFound();
 

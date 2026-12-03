@@ -50,7 +50,7 @@
                 @if (\App\Services\ModeleEconomique::formulesProposees())
                     en règle générale, un <strong>abonnement mensuel</strong> : ses logements et ses salles ne sont visibles que tant que l’abonnement est en cours ; ou, sur accord avec VIVI, une <strong>commission prélevée sur chaque retrait</strong> de son solde, sans abonnement.
                 @else
-                    en règle générale, une <strong>commission de {{ $tauxRetraitCgu }} prélevée sur chaque retrait</strong> de son solde, sans abonnement ; ou, sur accord avec VIVI, un <strong>abonnement mensuel</strong> ou un taux de commission particulier.
+                    en règle générale, une <strong>commission de {{ $tauxRetraitCgu }} prélevée sur chaque retrait</strong> de son solde, sans abonnement ; ou, s’il le souhaite, un <strong>abonnement mensuel</strong> choisi dans son espace : tant qu’il court, aucune commission n’est prélevée sur ses retraits, et il revient à la commission à son terme. VIVI peut aussi convenir avec lui d’un taux de commission particulier.
                 @endif
                 La commission sur retrait est calculée au moment de la demande, indiquée avant confirmation, et n’est pas prélevée sur un retrait refusé.
                 Le propriétaire garantit l’exactitude des annonces, la propreté et la sécurité des lieux. Il les gère lui-même ou en confie la gestion à VIVI, qui perçoit alors un pourcentage de la location ou un prix fixe par réservation, selon le contrat signé avec lui. Chaque réservation démarrée (QR Code scanné) crédite son solde ; ses retraits sont validés par la caisse VIVI.</p>

@@ -35,6 +35,8 @@ class CommissionSurRetraitTest extends TestCase
         Notification::fake();
         $this->proprio = tap(User::factory()->create(), fn (User $u) => $u->assignRole(Role::Proprietaire->value));
         $this->proprio->mouvementsSolde()->create(['type' => TypeMouvement::CreditSejour, 'montant' => 50000, 'libelle' => 'Séjour']);
+        // Point de départ des comparaisons : règle « abonnement obligatoire » ; chaque test passe à la commission explicitement
+        Parametres::enregistrer(['modele_defaut' => 'abonnement']);
     }
 
     private function logement(): Logement
@@ -125,7 +127,7 @@ class CommissionSurRetraitTest extends TestCase
 
         Parametres::enregistrer(['modele_defaut' => 'commission', 'commission_retrait_taux' => 12]);
 
-        $this->get(route('proprietaires'))->assertOk()->assertSee('Commission sur retrait')->assertDontSee('Puis-je changer de formule');
+        $this->get(route('proprietaires'))->assertOk()->assertSee('Rémunération de VIVI')->assertSee('Sans abonnement')->assertDontSee('Puis-je changer de formule');
         $this->get(route('accueil'))->assertOk()->assertSee('Sans abonnement')->assertSee('Conditions propriétaires');
         $this->get(route('aide.conditions'))->assertOk()->assertSee('prélevée sur chaque retrait');
     }
@@ -138,5 +140,39 @@ class CommissionSurRetraitTest extends TestCase
             ->assertOk()
             ->assertSee('Commission VIVI (10', false)
             ->assertSee('Vous recevez');
+    }
+    public function test_sur_la_commission_generale_le_proprietaire_peut_choisir_un_abonnement_en_option(): void
+    {
+        Parametres::enregistrer(['modele_defaut' => 'commission']);
+        $formule = FormuleAbonnement::create(['nom' => 'Solo', 'prix_mensuel' => 5000, 'logements_max' => 5, 'salles_max' => 1, 'gestionnaires_max' => 0, 'actif' => true]);
+        $modele = app(ModeleEconomique::class);
+
+        $this->assertTrue($modele->surCommission($this->proprio));
+        $this->assertTrue($modele->peutChoisirAbonnement($this->proprio));
+        $this->assertFalse(app(Abonnements::class)->essaiPossible($this->proprio));   // publication déjà sans frais fixes
+        $this->assertNotNull(app(Abonnements::class)->souscrire($this->proprio, $formule, 'fedapay'));
+
+        // Formule en cours : plus de commission sur les retraits ; à son terme, retour à la commission
+        $abonnement = $this->proprio->abonnements()->create(['formule_abonnement_id' => $formule->id, 'debut' => today(), 'fin' => today()->addDays(29), 'prix_paye' => 5000, 'statut' => \App\Enums\StatutAbonnement::Actif]);
+        $this->assertFalse($modele->surCommission($this->proprio));
+        $this->assertSame(0, app(Caisse::class)->demanderRetrait($this->proprio, 10000)->montant_commission);
+        $abonnement->update(['fin' => today()->subDay()]);
+        $this->assertTrue($modele->surCommission($this->proprio->fresh()));
+
+        // Pages : commission mise en avant, formules en option
+        $this->get(route('proprietaires'))->assertOk()->assertSeeInOrder(['Recommandé', 'Commission', 'Abonnement · en option', 'Solo'])
+            ->assertSee('Puis-je payer un abonnement au lieu de la commission');
+        $this->actingAs($this->proprio)->get(route('pro.abonnement'))->assertOk()
+            ->assertSeeInOrder(['Commission sur retrait', 'Votre formule et les abonnements en option', 'Solo']);
+    }
+
+    public function test_une_commission_imposee_ne_propose_pas_de_formule(): void
+    {
+        Parametres::enregistrer(['modele_defaut' => 'commission']);
+        FormuleAbonnement::create(['nom' => 'Solo', 'prix_mensuel' => 5000, 'logements_max' => 5, 'salles_max' => 1, 'gestionnaires_max' => 0, 'actif' => true]);
+        $this->proprio->update(['modele_economique' => 'commission']);
+
+        $this->actingAs($this->proprio)->get(route('pro.abonnement'))->assertOk()
+            ->assertDontSee('Abonnement · en option')->assertSee('Contactez l’équipe VIVI', false);
     }
 }

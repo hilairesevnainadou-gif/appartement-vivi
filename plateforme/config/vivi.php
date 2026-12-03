@@ -182,7 +182,7 @@ return [
     // Modèle économique des propriétaires (App\Services\ModeleEconomique) : « abonnement » (formules mensuelles)
     // ou « commission » (aucune formule à payer : VIVI garde un pourcentage de chaque retrait). Personnalisable par propriétaire.
     'modele_proprietaires' => [
-        'defaut' => 'abonnement',
+        'defaut' => 'commission',          // règle générale : commission sur retrait ; l'abonnement est une option
         'commission_taux' => 10,            // % retenu sur chaque retrait
         'logements_max' => 999,             // quotas sur commission (999 = illimité)
         'salles_max' => 999,

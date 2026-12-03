@@ -142,7 +142,7 @@ class Parametres extends Page
             ->schema([
                 self::aide(Select::make('modele_defaut')->label('Modèle par défaut')
                     ->options(ModeleEconomique::options())->selectablePlaceholder(false)->required(),
-                    'Abonnement mensuel, ou commission retenue sur chaque retrait. Exception possible sur la fiche d’un propriétaire (Utilisateurs › modifier).'),
+                    'Commission (recommandé) : publication sans abonnement, VIVI garde un pourcentage de chaque retrait ; le propriétaire peut choisir une formule d’abonnement s’il préfère. Abonnement : formule obligatoire pour publier. Exception possible sur la fiche d’un propriétaire (Utilisateurs › modifier).'),
                 self::aide(TextInput::make('commission_retrait_taux')->label('Commission sur retrait')
                     ->numeric()->minValue(0)->maxValue(100)->step(0.5)->suffix('%')->required(),
                     'Pour les propriétaires sur commission (par défaut ou individuellement), sauf taux personnalisé.'),

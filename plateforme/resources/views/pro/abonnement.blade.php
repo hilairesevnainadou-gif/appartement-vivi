@@ -10,8 +10,11 @@
     <div class="pro-head">
         <div>
             <h1>{{ $commission ? 'Conditions VIVI' : 'Abonnement' }}</h1>
-            <p>{{ $commission ? 'Vous travaillez sur commission : aucun abonnement à payer.' : 'Un abonnement actif est nécessaire pour publier vos logements.' }}</p>
+            <p>{{ $commission ? 'Vous travaillez sur commission : VIVI garde un pourcentage de chaque retrait, sans abonnement à payer.' : ($abonnementFacultatif ? 'Tant que votre formule court, aucune commission n’est prélevée sur vos retraits. À son terme, vous revenez à la commission sur retrait.' : 'Un abonnement actif est nécessaire pour publier vos logements.') }}</p>
         </div>
+        @if ($commission)
+            <a class="btn btn-primary" href="{{ route('pro.revenus') }}"><i class="bi bi-cash-coin" aria-hidden="true"></i>Mon solde et mes retraits</a>
+        @endif
     </div>
 
     @if (session('statut'))
@@ -28,35 +31,35 @@
             $illimite = fn (int $n, int $plafond) => $n >= $plafond ? 'illimité' : $n;
             $exemple = 100000;
         @endphp
-        <section class="panel" aria-labelledby="t-commission">
-            <div class="row g-3 align-items-center">
-                <div class="col-md-7">
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                        <h2 id="t-commission" class="mb-0">Commission sur retrait : {{ $taux }}</h2>
-                        <span class="chip chip--success"><i class="bi bi-check-circle" aria-hidden="true"></i>Actif</span>
-                    </div>
-                    <p class="mb-1">Vos logements sont publiés sans abonnement. À chaque retrait, VIVI garde <strong class="text-ink">{{ $taux }}</strong> du montant retiré de votre solde.</p>
-                    <p class="mb-0 text-soft">Exemple : pour {{ Montant::fcfa($exemple) }} retirés, commission VIVI {{ Montant::fcfa(round($exemple * $commission['taux'] / 100)) }}, vous recevez {{ Montant::fcfa($exemple - round($exemple * $commission['taux'] / 100)) }}.</p>
-                </div>
-                <div class="col-md-5">
-                    <div class="quota">
-                        <div><strong class="text-ink">{{ $utilises }} sur {{ $illimite($commission['logements'], 999) }}</strong><div class="small text-soft">logements publiés ou en vérification</div></div>
-                        <div class="meter" aria-hidden="true"><i style="width:{{ $commission['logements'] >= 999 ? 0 : min(100, $utilises / max(1, $commission['logements']) * 100) }}%"></i></div>
-                    </div>
-                    <div class="quota mt-2">
-                        <div><strong class="text-ink">{{ $sallesUtilisees }} sur {{ $illimite($commission['salles'], 999) }}</strong><div class="small text-soft">salles publiées ou en vérification</div></div>
-                        <div class="meter" aria-hidden="true"><i style="width:{{ $commission['salles'] >= 999 ? 0 : min(100, $sallesUtilisees / max(1, $commission['salles']) * 100) }}%"></i></div>
-                    </div>
-                </div>
+        <h2 id="t-commission" class="visually-hidden">Vos conditions actuelles</h2>
+        <section class="kpi-row" aria-labelledby="t-commission">
+            <div class="kpi">
+                <p class="kpi__label">Votre formule</p>
+                <p class="kpi__value">{{ $taux }} <small>par retrait</small></p>
+                <p class="kpi__delta"><span class="chip chip--success"><i class="bi bi-check-circle" aria-hidden="true"></i>Commission sur retrait</span></p>
             </div>
-            <div class="d-flex flex-wrap gap-2 mt-3">
-                <a class="btn btn-primary btn-sm" href="{{ route('pro.revenus') }}"><i class="bi bi-cash-coin" aria-hidden="true"></i>Mon solde et mes retraits</a>
+            <div class="kpi">
+                <p class="kpi__label">Pour {{ Montant::fcfa($exemple) }} retirés</p>
+                <p class="kpi__value">{{ Montant::fcfa($exemple - round($exemple * $commission['taux'] / 100)) }}</p>
+                <p class="kpi__delta">reçus, {{ Montant::fcfa(round($exemple * $commission['taux'] / 100)) }} pour VIVI</p>
             </div>
+            <div class="kpi">
+                <p class="kpi__label">Logements publiés</p>
+                <p class="kpi__value">{{ $utilises }}@if ($commission['logements'] < 999) <small>sur {{ $commission['logements'] }}</small>@endif</p>
+                <p class="kpi__delta">{{ $commission['logements'] >= 999 ? 'sans limite' : 'publiés ou en vérification' }}</p>
+            </div>
+            <div class="kpi">
+                <p class="kpi__label">Salles publiées</p>
+                <p class="kpi__value">{{ $sallesUtilisees }}@if ($commission['salles'] < 999) <small>sur {{ $commission['salles'] }}</small>@endif</p>
+                <p class="kpi__delta">{{ $commission['salles'] >= 999 ? 'sans limite' : 'publiées ou en vérification' }}</p>
+            </div>
+        </section>
+        @unless ($abonnementEnOption)
             <div class="note-box mt-3">
                 <i class="bi bi-info-circle" aria-hidden="true"></i>
                 <span>Vous préférez un abonnement mensuel, sans commission sur vos retraits ? Contactez l’équipe VIVI : elle peut changer vos conditions.</span>
             </div>
-        </section>
+        @endunless
     @else
 
     {{-- ===== Formule en cours ===== --}}
@@ -107,10 +110,17 @@
             <p class="mb-0 text-soft">Choisissez une formule ci-dessous : vos logements pourront être vérifiés puis publiés dès le paiement reçu.</p>
         @endif
     </section>
+    @endif
 
-    {{-- ===== Formules ===== --}}
+    @if (! $commission || $abonnementEnOption)
+    {{-- ===== Formules (en option quand le propriétaire est sur commission) ===== --}}
     <section class="mt-4" aria-labelledby="t-formules">
-        <h2 id="t-formules" class="mb-3" style="font-size:1.35rem">{{ $actif ? 'Changer de formule' : 'Choisir une formule' }}</h2>
+        @if ($commission)
+            <h2 id="t-formules" class="mb-1" style="font-size:1.35rem">Votre formule et les abonnements en option</h2>
+            <p class="text-soft mb-3">Vous pouvez rester sur la commission, ou choisir un abonnement : pendant sa durée, vos retraits vous sont versés en entier. À son terme, vous revenez à la commission.</p>
+        @else
+            <h2 id="t-formules" class="mb-3" style="font-size:1.35rem">{{ $actif ? 'Changer de formule' : 'Choisir une formule' }}</h2>
+        @endif
         @if ($essai)
             <div class="promo-bandeau mb-3"><i class="bi bi-gift" aria-hidden="true"></i>
                 <span><strong>Essai gratuit de {{ $essaiJours }} jours</strong>{{ $essaiFormule ? ' sur la formule '.($formules->firstWhere('id', $essaiFormule)?->nom ?? '') : ' sur la formule de votre choix' }}, sans paiement. Une seule fois par compte.</span>
@@ -121,7 +131,21 @@
                 <span><strong>{{ $promotion['libelle'] }} : −{{ $promotion['pourcentage'] }} %</strong> sur votre abonnement{{ $promotion['nouveaux'] ? ' (premier mois payé)' : '' }}{{ $promotion['fin'] ? ', jusqu’au '.\Illuminate\Support\Carbon::parse($promotion['fin'])->translatedFormat('j F Y') : '' }}.</span>
             </div>
         @endif
-        <div class="plans">
+        <div @class(['plans', 'plans--4' => $commission && $formules->count() === 3])>
+            @if ($commission)
+                <article class="plan is-current">
+                    <span class="chip chip--teal">Votre formule</span>
+                    <p class="plan__type">Sans abonnement</p>
+                    <h3>Commission</h3>
+                    <p class="plan__prix mb-0">{{ $taux }} <small>par retrait</small></p>
+                    <ul>
+                        <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>0 FCFA d’abonnement</span></li>
+                        <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>Logements et salles {{ $commission['logements'] >= 999 ? 'sans limite' : 'selon les conditions VIVI' }}</span></li>
+                        <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>Retrait refusé : recrédité en entier</span></li>
+                    </ul>
+                    <button class="btn btn-ghost" type="button" disabled>Formule actuelle</button>
+                </article>
+            @endif
             @foreach ($formules as $f)
                 @php
                     $courante = $actif && $actif->formule_abonnement_id === $f->id;
@@ -131,10 +155,14 @@
                 @endphp
                 <article class="plan{{ $courante ? ' is-current' : '' }}">
                     @if ($courante)<span class="chip chip--teal">Votre formule</span>@endif
+                    @if ($commission)<p class="plan__type">Abonnement · en option</p>@endif
                     <h3>{{ $f->nom }}</h3>
                     @if ($t['remise'] > 0)<span class="plan__barre">{{ Montant::fcfa($t['prix']) }}</span>@endif
                     <p class="plan__prix mb-0">{{ Montant::fcfa($t['net']) }} <small>par mois</small></p>
                     <ul>
+                        @if ($commission)
+                            <li><i class="bi bi-check-lg" aria-hidden="true"></i><span><strong>Aucune commission</strong> sur vos retraits</span></li>
+                        @endif
                         <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>{{ $f->logements_max }} logement{{ $f->logements_max > 1 ? 's' : '' }} publié{{ $f->logements_max > 1 ? 's' : '' }}</span></li>
                         <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>{{ $f->salles_max }} salle{{ $f->salles_max > 1 ? 's' : '' }} de fête ou de conférence</span></li>
                         @foreach ((array) $f->avantages as $avantage)
@@ -171,7 +199,8 @@
     </section>
     @endif
 
-    {{-- ===== Paiements ===== --}}
+    {{-- ===== Paiements (inutile sur commission tant qu'aucune formule n'a été payée) ===== --}}
+    @if (! $commission || $paiements->isNotEmpty())
     <section class="panel mt-4" aria-labelledby="t-paiements">
         <h2 id="t-paiements" class="mb-2">Paiements</h2>
         @if ($paiements->isEmpty())
@@ -202,4 +231,5 @@
             </div>
         @endif
     </section>
+    @endif
 </x-layouts.pro>

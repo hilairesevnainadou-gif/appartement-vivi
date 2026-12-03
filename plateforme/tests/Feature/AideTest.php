@@ -25,6 +25,7 @@ class AideTest extends TestCase
 
     public function test_la_page_proprietaires_presente_les_formules_actives(): void
     {
+        \App\Support\Parametres::enregistrer(['modele_defaut' => 'abonnement']);   // règle « abonnement obligatoire » (la règle par défaut est la commission)
         FormuleAbonnement::create(['nom' => 'Essentiel', 'prix_mensuel' => 5000, 'logements_max' => 1, 'gestionnaires_max' => 0, 'avantages' => ['1 logement'], 'actif' => true, 'ordre' => 1]);
         FormuleAbonnement::create(['nom' => 'Premium', 'prix_mensuel' => 25000, 'logements_max' => 10, 'gestionnaires_max' => 5, 'avantages' => ['10 logements', 'Gestionnaires illimités'], 'actif' => true, 'ordre' => 3]);
         FormuleAbonnement::create(['nom' => 'Ancienne', 'prix_mensuel' => 1000, 'logements_max' => 1, 'gestionnaires_max' => 0, 'avantages' => [], 'actif' => false, 'ordre' => 0]);

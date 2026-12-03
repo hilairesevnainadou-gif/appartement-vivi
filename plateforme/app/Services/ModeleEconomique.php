@@ -33,7 +33,7 @@ class ModeleEconomique
     /** @return array<string, string> */
     public static function options(): array
     {
-        return [self::ABONNEMENT => 'Abonnement (formules mensuelles)', self::COMMISSION => 'Commission sur chaque retrait'];
+        return [self::COMMISSION => 'Commission sur chaque retrait (abonnement en option)', self::ABONNEMENT => 'Abonnement obligatoire (formules mensuelles)'];
     }
 
     public static function defaut(): string
@@ -60,6 +60,15 @@ class ModeleEconomique
         }
 
         return self::defaut();
+    }
+
+    /**
+     * L'abonnement est une offre facultative : le propriétaire peut payer une formule pour ne plus avoir de commission
+     * sur ses retraits pendant sa durée. Impossible seulement si l'administrateur lui a imposé la commission.
+     */
+    public function peutChoisirAbonnement(User $proprietaire): bool
+    {
+        return $proprietaire->modele_economique !== self::COMMISSION;
     }
 
     public function surCommission(User $proprietaire): bool

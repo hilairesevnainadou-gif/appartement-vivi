@@ -1,4 +1,5 @@
-{{-- Page publique « Propriétaires » : avantages, formules d'abonnement (administration › Formules d'abonnement), étapes, questions --}}
+{{-- Page publique « Propriétaires » : avantages, rémunération de VIVI (commission sur retrait mise en avant, formules d'abonnement
+     en option, ou formules seules si la règle est l'abonnement), étapes, questions --}}
 @php
     use App\Support\Montant;
 
@@ -13,6 +14,15 @@
     :description="$surCommission
         ? 'Publiez votre appartement meublé ou votre salle sur VIVI sans abonnement : VIVI garde '.$tauxRetraitTexte.' de chaque retrait de votre solde.'
         : 'Publiez votre appartement meublé ou votre salle sur VIVI : formules d’abonnement mensuelles, sans commission pour le propriétaire.'">
+
+    @push('head')
+        <style>
+            /* Commission + trois formules d'abonnement : une seule rangée de cartes « plan », comme le reste du site */
+            @media (min-width:992px) and (max-width:1199.98px){ .plans.plans--4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+            @media (min-width:1200px){ .plans.plans--4{grid-template-columns:repeat(4,minmax(0,1fr))} }
+            .plan__type{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--vivi-teal-700);margin:0 0 .35rem}
+        </style>
+    @endpush
 
     {{-- ===== Présentation ===== --}}
     <section class="section pb-0" aria-labelledby="titre-proprietaires">
@@ -53,82 +63,97 @@
     {{-- ===== Formules ===== --}}
     <section class="section" id="formules" aria-labelledby="titre-formules">
         <div class="container">
+            @php
+                $exemple = 100000;
+                $part = (int) round($exemple * $tauxRetrait / 100);
+                $avecFormules = ! $surCommission || $abonnementEnOption;
+            @endphp
             @if ($surCommission)
-                {{-- Commission sur retrait : pas de formule d'abonnement --}}
-                @php $exemple = 100000; $part = (int) round($exemple * $tauxRetrait / 100); @endphp
                 <div class="section-head">
-                    <span class="eyebrow">Sans abonnement</span>
+                    <span class="eyebrow">Rémunération de VIVI</span>
                     <h2 id="titre-formules">VIVI se rémunère seulement quand vous encaissez</h2>
-                    <p>Publiez gratuitement. À chaque retrait de votre solde, VIVI garde {{ \App\Services\Caisse::taux($tauxRetrait) }} et vous verse le reste par Mobile Money ou virement.</p>
-                </div>
-                <div class="plans plans--public">
-                    <article class="plan is-current">
-                        <h3>Commission sur retrait</h3>
-                        <p class="plan__prix mb-0">{{ \App\Services\Caisse::taux($tauxRetrait) }} <small>par retrait</small></p>
-                        <ul>
-                            <li><i class="bi bi-check-lg" aria-hidden="true"></i><span><strong>0 FCFA</strong> d’abonnement</span></li>
-                            <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>Exemple : {{ Montant::fcfa($exemple) }} retirés → {{ Montant::fcfa($exemple - $part) }} reçus, {{ Montant::fcfa($part) }} pour VIVI</span></li>
-                            <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>Retrait refusé : recrédité en entier, sans commission</span></li>
-                        </ul>
-                        @if ($estProprietaire)
-                            <a class="btn btn-ghost w-100 mt-auto" href="{{ route('pro.abonnement') }}">Voir mes conditions</a>
-                        @elseif (! auth()->check())
-                            <a class="btn btn-outline-primary w-100 mt-auto" href="{{ $inscription }}">Créer mon compte propriétaire</a>
-                        @endif
-                    </article>
+                    <p>Publiez gratuitement : à chaque retrait de votre solde, VIVI garde {{ $tauxRetraitTexte }} et vous verse le reste par Mobile Money ou virement.@if ($abonnementEnOption) Vous préférez un prix fixe ? Les abonnements mensuels sont proposés en option.@endif</p>
                 </div>
             @else
-            <div class="section-head">
-                <span class="eyebrow">Formules d’abonnement</span>
-                <h2 id="titre-formules">Choisissez selon le nombre de logements et de salles</h2>
-                <p>Paiement mensuel par Mobile Money ou carte bancaire. Vous pouvez changer de formule à tout moment depuis votre espace.</p>
-            </div>
+                <div class="section-head">
+                    <span class="eyebrow">Formules d’abonnement</span>
+                    <h2 id="titre-formules">Choisissez selon le nombre de logements et de salles</h2>
+                    <p>Paiement mensuel par Mobile Money ou carte bancaire. Vous pouvez changer de formule à tout moment depuis votre espace.</p>
+                </div>
+            @endif
 
             @if ($essai && $formules->isNotEmpty())
                 <div class="promo-bandeau mb-3"><i class="bi bi-gift" aria-hidden="true"></i>
                     <span><strong>Essai gratuit de {{ $essaiJours }} jours</strong>{{ $essaiFormule ? ' sur la formule '.($formules->firstWhere('id', $essaiFormule)?->nom ?? '') : ' sur la formule de votre choix' }} : publiez sans payer, puis décidez. Une seule fois par compte.</span>
                 </div>
             @endif
-            @if ($promotion && $tarifs->contains(fn ($t) => $t['remise'] > 0))
+            @if ($avecFormules && $promotion && $tarifs->contains(fn ($t) => $t['remise'] > 0))
                 <div class="promo-bandeau mb-3"><i class="bi bi-percent" aria-hidden="true"></i>
                     <span><strong>{{ $promotion['libelle'] }} : −{{ $promotion['pourcentage'] }} %</strong>{{ $promotion['nouveaux'] ? ' sur votre premier mois payé' : ' sur votre abonnement' }}{{ $promotion['fin'] ? ', jusqu’au '.\Illuminate\Support\Carbon::parse($promotion['fin'])->translatedFormat('j F Y') : '' }}.</span>
                 </div>
             @endif
 
-            @if ($formules->isEmpty())
+            @if (! $surCommission && $formules->isEmpty())
                 <div class="note-box"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Les formules seront bientôt publiées. Créez votre compte propriétaire pour être prévenu.</span></div>
             @else
-                <div class="plans plans--public">
-                    @foreach ($formules as $f)
-                        @php $courante = $abonnementActif && $abonnementActif->formule_abonnement_id === $f->id; @endphp
-                        <article @class(['plan', 'is-current' => $courante])>
-                            @if ($courante)<span class="chip chip--teal plan__badge">Votre formule</span>@endif
-                            <h3>{{ $f->nom }}</h3>
-                            @if ($tarifs[$f->id]['remise'] > 0)<span class="plan__barre">{{ Montant::fcfa($tarifs[$f->id]['prix']) }}</span>@endif
-                            <p class="plan__prix mb-0">{{ Montant::fcfa($tarifs[$f->id]['net']) }} <small>par mois</small></p>
+                <div @class(['plans plans--public', 'plans--4' => $surCommission && $abonnementEnOption && $formules->count() === 3])>
+                    @if ($surCommission)
+                        {{-- La commission en premier, mise en avant --}}
+                        <article class="plan is-current">
+                            <span class="chip chip--orange plan__badge"><i class="bi bi-star-fill" aria-hidden="true"></i>Recommandé</span>
+                            <p class="plan__type">Sans abonnement</p>
+                            <h3>Commission</h3>
+                            <p class="plan__prix mb-0">{{ $tauxRetraitTexte }} <small>par retrait</small></p>
                             <ul>
-                                <li><i class="bi bi-check-lg" aria-hidden="true"></i><span><strong>{{ $f->logements_max }} logement{{ $f->logements_max > 1 ? 's' : '' }}</strong> publié{{ $f->logements_max > 1 ? 's' : '' }}</span></li>
-                                <li><i class="bi bi-check-lg" aria-hidden="true"></i><span><strong>{{ $f->salles_max }} salle{{ $f->salles_max > 1 ? 's' : '' }}</strong> de fête ou de conférence</span></li>
-                                @foreach ((array) $f->avantages as $avantage)
-                                    <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>{{ $avantage }}</span></li>
-                                @endforeach
+                                <li><i class="bi bi-check-lg" aria-hidden="true"></i><span><strong>0 FCFA</strong> d’abonnement</span></li>
+                                <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>{{ Montant::fcfa($exemple) }} retirés : <strong>{{ Montant::fcfa($exemple - $part) }}</strong> reçus</span></li>
+                                <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>Logements et salles sans limite</span></li>
+                                <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>Retrait refusé : recrédité en entier</span></li>
                             </ul>
                             @if ($estProprietaire)
-                                <a class="btn {{ $courante ? 'btn-ghost' : 'btn-outline-primary' }} w-100 mt-auto" href="{{ route('pro.abonnement') }}">{{ $courante ? 'Gérer mon abonnement' : 'Choisir '.$f->nom }}</a>
+                                <a class="btn btn-primary w-100 mt-auto" href="{{ route('pro.abonnement') }}">Voir mes conditions</a>
                             @elseif (! auth()->check())
-                                <a class="btn btn-outline-primary w-100 mt-auto" href="{{ $inscription }}">Choisir {{ $f->nom }}</a>
+                                <a class="btn btn-primary w-100 mt-auto" href="{{ $inscription }}">Créer mon compte</a>
                             @endif
                         </article>
-                    @endforeach
+                    @endif
+                    @if ($avecFormules)
+                        @foreach ($formules as $f)
+                            @php $courante = $abonnementActif && $abonnementActif->formule_abonnement_id === $f->id; @endphp
+                            <article @class(['plan', 'is-current' => $courante])>
+                                @if ($courante)<span class="chip chip--teal plan__badge">Votre formule</span>@endif
+                                @if ($surCommission)<p class="plan__type">Abonnement · en option</p>@endif
+                                <h3>{{ $f->nom }}</h3>
+                                @if ($tarifs[$f->id]['remise'] > 0)<span class="plan__barre">{{ Montant::fcfa($tarifs[$f->id]['prix']) }}</span>@endif
+                                <p class="plan__prix mb-0">{{ Montant::fcfa($tarifs[$f->id]['net']) }} <small>par mois</small></p>
+                                <ul>
+                                    @if ($surCommission)
+                                        <li><i class="bi bi-check-lg" aria-hidden="true"></i><span><strong>Aucune commission</strong> sur vos retraits</span></li>
+                                    @endif
+                                    <li><i class="bi bi-check-lg" aria-hidden="true"></i><span><strong>{{ $f->logements_max }} logement{{ $f->logements_max > 1 ? 's' : '' }}</strong> publié{{ $f->logements_max > 1 ? 's' : '' }}</span></li>
+                                    <li><i class="bi bi-check-lg" aria-hidden="true"></i><span><strong>{{ $f->salles_max }} salle{{ $f->salles_max > 1 ? 's' : '' }}</strong> de fête ou de conférence</span></li>
+                                    @foreach ((array) $f->avantages as $avantage)
+                                        <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>{{ $avantage }}</span></li>
+                                    @endforeach
+                                </ul>
+                                @if ($estProprietaire)
+                                    <a class="btn {{ $courante ? 'btn-ghost' : 'btn-outline-primary' }} w-100 mt-auto" href="{{ route('pro.abonnement') }}">{{ $courante ? 'Gérer mon abonnement' : 'Choisir '.$f->nom }}</a>
+                                @elseif (! auth()->check())
+                                    <a class="btn btn-outline-primary w-100 mt-auto" href="{{ $inscription }}">Choisir {{ $f->nom }}</a>
+                                @endif
+                            </article>
+                        @endforeach
+                    @endif
                 </div>
+                @if ($surCommission && $abonnementEnOption)
+                    <p class="form-text mt-3 mb-0">Les abonnements sont facultatifs et sans engagement : pendant la formule, vos retraits vous sont versés en entier ; à son terme, vous revenez simplement à la commission.</p>
+                @endif
                 @auth
                     @unless ($estProprietaire)
                         <p class="form-text mt-3 mb-0">Votre compte est un compte client. Pour publier un logement ou une salle, créez un compte propriétaire avec un autre numéro ou une autre adresse email.</p>
                     @endunless
                 @endauth
             @endif
-            @endif
-
             <div class="inclus mt-4">
                 <h3>{{ $surCommission ? 'Inclus' : 'Inclus dans toutes les formules' }}</h3>
                 <ul>
@@ -261,6 +286,12 @@
                     <summary>Comment je reçois mon argent ?</summary>
                     <p>Chaque réservation démarrée (QR Code scanné) s’ajoute à votre solde. Vous demandez un retrait du montant de votre choix ; la caisse VIVI le valide et vous le verse{{ $surCommission ? ', commission de '.$tauxRetraitTexte.' déduite' : '' }}, en indiquant le mode de règlement utilisé. Avant de confirmer, vous voyez exactement ce que vous allez recevoir.</p>
                 </details>
+                @if ($abonnementEnOption)
+                    <details>
+                        <summary>Puis-je payer un abonnement au lieu de la commission ?</summary>
+                        <p>Oui, si vous le souhaitez. Choisissez une formule dans votre espace (rubrique « Conditions VIVI ») et payez-la par Mobile Money ou carte : tant qu’elle court, vos retraits vous sont versés en entier, sans commission. À la fin, vous revenez automatiquement à la commission sur retrait ; rien n’est jamais coupé.</p>
+                    </details>
+                @endif
                 @unless ($surCommission)
                     <details>
                         <summary>Que se passe-t-il à la fin du mois ?</summary>
@@ -273,7 +304,7 @@
                 @endunless
                 <details>
                     <summary>Puis-je avoir des conditions particulières ?</summary>
-                    <p>Oui. Selon votre activité, VIVI peut vous proposer un abonnement mensuel sans commission sur vos retraits, ou un taux de commission adapté. Contactez l’équipe VIVI.</p>
+                    <p>Oui. Selon votre activité, VIVI peut vous proposer un taux de commission adapté. Contactez l’équipe VIVI.</p>
                 </details>
                 <details>
                     <summary>Combien coûte la gestion confiée à VIVI ?</summary>
